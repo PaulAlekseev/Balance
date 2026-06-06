@@ -1,0 +1,63 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: balance
+  namespace: balance
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: balance
+      metrics-scrape: "true"
+  template:
+    metadata:
+      labels:
+        app: balance
+        metrics-scrape: "true"
+    spec:
+      containers:
+        - name: balance
+          image: localhost:5000/balance:latest
+          imagePullPolicy: Always
+
+          env:
+            - name: JAVA_OPTS
+              value: "-Xmx1000m -Xms512m -XX:+UseContainerSupport -XX:MaxMetaspaceSize=128m"
+            - name: DB_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: secret
+                  key: db_username
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: secret
+                  key: db_password
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          readinessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8080
+            initialDelaySeconds: 60
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8080
+            initialDelaySeconds: 60
+            periodSeconds: 30
+          resources:
+            requests:
+              memory: "512Mi"
+              cpu: "750m"
+            limits:
+              memory: "768Mi"
+              cpu: "1250m"

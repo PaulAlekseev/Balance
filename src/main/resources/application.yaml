@@ -1,0 +1,37 @@
+spring:
+  application:
+    name: balance
+  datasource:
+    url: jdbc:postgresql://postgresql-balance.balance.svc.cluster.local:5432/appdb
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+  lifecycle:
+    timeout-per-shutdown-phase: 30s
+server:
+  shutdown: graceful
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+kafka:
+  bootstrap-server: kafka-0.kafka-service.kafka.svc.cluster.local:9092
+  output:
+    check-existing:
+      topic: check-existing-out
+    check-balance:
+      topic: check-balance-out
+    modify-amount:
+      topic: modify-amount-out
+  input:
+    check-existing:
+      topic: check-existing-in
+      group-id: check-existing-in.1
+    check-balance:
+      topic: check-balance-in
+      group-id: check-balance-in.1
+    modify-amount:
+      topic: modify-amount-in
+      group-id: modify-amount-in.1
+

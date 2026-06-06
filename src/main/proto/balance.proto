@@ -1,0 +1,73 @@
+syntax = "proto3";
+
+package com.balance;
+
+option java_multiple_files = true;
+option java_package = "com.balance.grpc";
+option java_outer_classname = "BalanceProto";
+
+service BalanceService {
+  rpc CheckBalance (InputEventWrapperCheckBalance) returns (OutputEventWrapperCheckBalance);
+  rpc CheckExistence (InputEventWrapperCheckExistence) returns (OutputEventWrapperCheckExistence);
+  rpc ModifyAmount (InputEventWrapperModifyAmount) returns (OutputEventWrapperModifyAmount);
+}
+
+message InputEventWrapperCheckBalance {
+  string transaction_uid = 1;
+  CheckBalanceInputPayload payload = 2;
+}
+
+message CheckBalanceInputPayload {
+  string account = 1;
+  string amount = 2;
+}
+
+message OutputEventWrapperCheckBalance {
+  string transaction_uid = 1;
+  CheckBalanceOutputPayload payload = 2;
+}
+
+message CheckBalanceOutputPayload {
+  string account = 1;
+  string result = 2;
+}
+
+message InputEventWrapperCheckExistence {
+  string transaction_uid = 1;
+  CheckExistenceInputPayload payload = 2;
+}
+
+message CheckExistenceInputPayload {
+  string account = 1;
+}
+
+message OutputEventWrapperCheckExistence {
+  string transaction_uid = 1;
+  CheckExistenceOutputPayload payload = 2;
+}
+
+message CheckExistenceOutputPayload {
+  string account = 1;
+  string result = 2;
+}
+
+message InputEventWrapperModifyAmount {
+  string transaction_uid = 1;
+  ModifyAmountInputPayload payload = 2;
+}
+
+message ModifyAmountInputPayload {
+  string account = 1;
+  string operation_type = 2;
+  string amount = 3;
+}
+
+message OutputEventWrapperModifyAmount {
+  string transaction_uid = 1;
+  ModifyAmountOutputPayload payload = 2;
+}
+
+message ModifyAmountOutputPayload {
+  string account = 1;
+  string updated_balance = 2;
+}
